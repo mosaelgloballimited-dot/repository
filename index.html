@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mosael — Farm Fresh, Delivered.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ── Reset & Tokens ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green:       #2D7A4F;
+  --green-dark:  #1A4A2E;
+  --green-light: #4A9E6A;
+  --green-pale:  #EBF5EF;
+  --gold:        #D4A84B;
+  --gold-light:  #EDCC7A;
+  --gold-pale:   #FDF3E3;
+  --cream:       #F5EDD8;
+  --cream-dark:  #EDE0C4;
+  --text:        #1A1209;
+  --text-mid:    #5A4A32;
+  --text-soft:   #8A7A62;
+  --white:       #FFFFFF;
+  --border:      #DDD0BC;
+
+  --blue:   #2563EB;
+  --amber:  #D97706;
+  --purple: #7C3AED;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Custom Cursor ─────────────────────────────────────────────────── */
+.cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 12px; height: 12px;
+  background: var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s ease, background 0.2s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.35s cubic-bezier(.16,1,.3,1), opacity 0.2s;
+  transform: translate(-50%, -50%);
+  opacity: 0.5;
+}
+body:hover .cursor { opacity: 1; }
+
+/* ── Grain Overlay ─────────────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.35;
+}
+
+/* ── Nav ───────────────────────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s, backdrop-filter 0.4s, box-shadow 0.4s;
+}
+nav.scrolled {
+  background: rgba(245, 237, 216, 0.88);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 var(--border);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--green-dark);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-mid);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--green); }
+.nav-cta {
+  background: var(--green);
+  color: var(--white) !important;
+  padding: 10px 24px;
+  border-radius: 100px;
+  transition: background 0.2s, transform 0.2s !important;
+}
+.nav-cta:hover { background: var(--green-dark) !important; transform: translateY(-1px); }
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 120px 48px 80px;
+  gap: 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative circles */
+#hero::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(45,122,79,0.08) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--green-pale);
+  color: var(--green);
+  border: 1px solid rgba(45,122,79,0.2);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.1s ease forwards;
+}
+.hero-tag .dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 5vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  color: var(--green-dark);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.2s ease forwards;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+.hero-title .line-accent {
+  position: relative;
+  display: inline-block;
+}
+.hero-title .line-accent::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 3px;
+  background: var(--gold);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: underlineGrow 0.8s 0.9s ease forwards;
+}
+@keyframes underlineGrow { to { transform: scaleX(1); } }
+
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--text-mid);
+  line-height: 1.7;
+  max-width: 440px;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.35s ease forwards;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.5s ease forwards;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: var(--white);
+  padding: 16px 32px;
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(45,122,79,0.3);
+}
+.btn-primary:hover {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(45,122,79,0.4);
+}
+.btn-secondary {
+  color: var(--green-dark);
+  padding: 16px 24px;
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--border);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.btn-secondary:hover {
+  border-color: var(--green);
+  background: var(--green-pale);
+  transform: translateY(-2px);
+}
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 52px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  opacity: 0;
+  animation: fadeUp 0.7s 0.65s ease forwards;
+}
+.stat-item {}
+.stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--green-dark);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  margin-top: 4px;
+  letter-spacing: 0.04em;
+}
+
+/* ── Hero Visual ───────────────────────────────────────────────────── */
+.hero-visual {
+  position: relative;
+  height: 560px;
+  opacity: 0;
+  animation: fadeIn 1s 0.4s ease forwards;
+}
+
+.phone-mock {
+  position: absolute;
+  width: 240px;
+  height: 480px;
+  background: var(--green-dark);
+  border-radius: 36px;
+  box-shadow: 0 40px 80px rgba(26,74,46,0.35), 0 0 0 6px rgba(26,74,46,0.15);
+  overflow: hidden;
+  top: 40px; left: 50%;
+  transform: translateX(-50%);
+  transition: transform 0.5s;
+}
+.phone-mock:hover { transform: translateX(-50%) translateY(-8px) rotate(-1deg); }
+
+.phone-screen {
+  width: 100%; height: 100%;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+}
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-soft);
+  margin-bottom: 14px;
+}
+.phone-header {
+  background: var(--green);
+  border-radius: 16px;
+  padding: 12px 14px;
+  color: white;
+  margin-bottom: 12px;
+}
+.phone-header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.phone-header-sub { font-size: 0.65rem; opacity: 0.8; }
+
+.phone-categories {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.phone-cat {
+  background: var(--green-pale);
+  border: 1px solid rgba(45,122,79,0.2);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 0.6rem;
+  color: var(--green);
+  white-space: nowrap;
+  font-weight: 500;
+}
+.phone-cat.active {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+
+.phone-products {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+}
+.phone-product {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.phone-product-emoji {
+  font-size: 1.6rem;
+  margin-bottom: 6px;
+  display: block;
+}
+.phone-product-name {
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.phone-product-price {
+  font-size: 0.65rem;
+  color: var(--green);
+  font-weight: 500;
+}
+
+/* Floating cards */
+.float-card {
+  position: absolute;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 14px 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  animation-fill-mode: both;
+}
+.float-card-1 {
+  top: 20px; right: 20px;
+  animation: floatCard1 5s 1s ease-in-out infinite;
+}
+.float-card-2 {
+  bottom: 100px; left: -20px;
+  animation: floatCard2 5.5s 1.5s ease-in-out infinite;
+}
+.float-card-3 {
+  bottom: 20px; right: 10px;
+  animation: floatCard3 4.5s 0.5s ease-in-out infinite;
+}
+
+@keyframes floatCard1 {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(-2deg); }
+}
+@keyframes floatCard2 {
+  0%,100% { transform: translateY(0) rotate(2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes floatCard3 {
+  0%,100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-12px) rotate(-1deg); }
+}
+
+.float-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.float-text {}
+.float-label {
+  font-size: 0.65rem;
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.float-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Blob shapes */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  opacity: 0.35;
+}
+.blob-1 {
+  width: 320px; height: 320px;
+  background: var(--green-pale);
+  top: -60px; right: -40px;
+}
+.blob-2 {
+  width: 220px; height: 220px;
+  background: var(--gold-pale);
+  bottom: 0; left: 20px;
+}
+
+/* ── Section Commons ───────────────────────────────────────────────── */
+section { position: relative; }
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  margin-bottom: 16px;
+}
+.section-label::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--text-soft);
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--green-dark);
+  line-height: 1.1;
+}
+.section-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+/* ── How It Works ──────────────────────────────────────────────────── */
+#how {
+  padding: 100px 48px;
+  background: var(--green-dark);
+  color: var(--white);
+  overflow: hidden;
+}
+#how .section-label { color: rgba(255,255,255,0.5); }
+#how .section-label::before { background: rgba(255,255,255,0.3); }
+#how .section-title { color: var(--white); }
+#how .section-title em { color: var(--gold-light); }
+
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 60px;
+  border: 2px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.how-step {
+  padding: 48px 36px;
+  background: rgba(255,255,255,0.03);
+  border-right: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  transition: background 0.3s;
+}
+.how-step:last-child { border-right: none; }
+.how-step:hover { background: rgba(255,255,255,0.06); }
+
+.how-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  font-weight: 900;
+  color: rgba(255,255,255,0.06);
+  line-height: 1;
+  position: absolute;
+  top: 20px; right: 24px;
+}
+.how-icon {
+  width: 52px; height: 52px;
+  border-radius: 16px;
+  background: rgba(212,168,75,0.15);
+  border: 1px solid rgba(212,168,75,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+}
+.how-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--white);
+}
+.how-desc {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.65;
+}
+
+/* ── Roles ─────────────────────────────────────────────────────────── */
+#roles {
+  padding: 100px 48px;
+}
+.roles-intro {
+  max-width: 560px;
+  margin-bottom: 60px;
+}
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.role-card {
+  border-radius: 24px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor: default;
+}
+.role-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+}
+
+.role-card.customer {
+  background: linear-gradient(135deg, #EBF3FF 0%, #DBEAFE 100%);
+  border: 1px solid rgba(37,99,235,0.15);
+}
+.role-card.vendor {
+  background: linear-gradient(135deg, var(--green-pale) 0%, #D1FAE5 100%);
+  border: 1px solid rgba(45,122,79,0.15);
+}
+.role-card.rider {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1px solid rgba(217,119,6,0.15);
+}
+
+.role-bg-letter {
+  position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-size: 8rem;
+  font-weight: 900;
+  opacity: 0.06;
+  top: -20px; right: -10px;
+  line-height: 1;
+  pointer-events: none;
+}
+.role-card.customer .role-bg-letter { color: var(--blue); }
+.role-card.vendor .role-bg-letter { color: var(--green); }
+.role-card.rider .role-bg-letter { color: var(--amber); }
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.customer .role-badge { background: rgba(37,99,235,0.1); color: var(--blue); }
+.vendor .role-badge { background: rgba(45,122,79,0.1); color: var(--green); }
+.rider .role-badge { background: rgba(217,119,6,0.1); color: var(--amber); }
+
+.role-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: var(--green-dark);
+}
+.role-desc {
+  font-size: 0.9rem;
+  color: var(--text-mid);
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+.role-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.role-features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--text-mid);
+}
+.role-features li::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.customer .role-features li::before { background: var(--blue); }
+.vendor .role-features li::before { background: var(--green); }
+.rider .role-features li::before { background: var(--amber); }
+
+/* ── Processing ────────────────────────────────────────────────────── */
+#processing {
+  padding: 80px 48px;
+  background: var(--cream-dark);
+}
+.processing-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.processing-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.proc-tag {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+.proc-tag:hover {
+  border-color: var(--green);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(45,122,79,0.12);
+}
+.proc-tag-icon { font-size: 1.4rem; }
+.proc-tag-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+  text-transform: capitalize;
+}
+.proc-tag-fee {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-soft);
+  margin-top: 1px;
+}
+
+.processing-visual {
+  position: relative;
+}
+.proc-big-card {
+  background: var(--green-dark);
+  border-radius: 28px;
+  padding: 40px;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+.proc-big-card::before {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  top: -100px; right: -80px;
+}
+.proc-big-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+}
+.proc-big-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.proc-big-sub {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 28px;
+}
+.proc-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.proc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.proc-row-label { color: rgba(255,255,255,0.65); }
+.proc-row-price {
+  font-family: 'DM Mono', monospace;
+  color: var(--gold-light);
+  font-size: 0.8rem;
+}
+
+/* ── Payments ──────────────────────────────────────────────────────── */
+#payments {
+  padding: 100px 48px;
+  background: var(--white);
+}
+.pay-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.pay-features {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 40px;
+}
+.pay-feat {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 20px;
+  border-radius: 16px;
+  transition: background 0.2s;
+}
+.pay-feat:hover { background: var(--cream); }
+.pay-feat-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--green-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.pay-feat-title {
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.pay-feat-desc {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
+.wallet-card {
+  background: var(--cream);
+  border-radius: 28px;
+  padding: 40px;
+  border: 1.5px solid var(--border);
+}
+.wallet-balance-label {
+  font-size: 0.75rem;
+  color: var(--text-soft);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  font-family: 'DM Mono', monospace;
+}
+.wallet-balance {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--green-dark);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.wallet-sub {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  margin-bottom: 28px;
+}
+.wallet-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.wallet-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: default;
+  transition: opacity 0.2s;
+}
+.wallet-btn:hover { opacity: 0.85; }
+.wallet-btn.add { background: var(--green); color: var(--white); }
+.wallet-btn.withdraw { background: var(--green-pale); color: var(--green); border: 1px solid rgba(45,122,79,0.2); }
+
+.wallet-txns { display: flex; flex-direction: column; gap: 10px; }
+.wallet-txn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.txn-info {}
+.txn-name { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+.txn-date { font-size: 0.75rem; color: var(--text-soft); margin-top: 2px; font-family: 'DM Mono', monospace; }
+.txn-amount { font-family: 'DM Mono', monospace; font-size: 0.9rem; font-weight: 500; }
+.txn-amount.credit { color: var(--green); }
+.txn-amount.debit { color: #B83A1E; }
+
+/* ── CTA ───────────────────────────────────────────────────────────── */
+#cta {
+  padding: 100px 48px;
+  background: var(--green);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+#cta::before {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  top: -300px; left: 50%;
+  transform: translateX(-50%);
+}
+#cta::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: rgba(212,168,75,0.1);
+  bottom: -150px; right: 10%;
+}
+.cta-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 20px;
+}
+.cta-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 4.5vw, 5rem);
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+.cta-title em { color: var(--gold-light); font-style: italic; }
+.cta-sub {
+  font-size: 1.05rem;
+  color: rgba(255,255,255,0.7);
+  max-width: 500px;
+  margin: 0 auto 40px;
+  line-height: 1.6;
+}
+.cta-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.btn-white {
+  background: var(--white);
+  color: var(--green-dark);
+  padding: 16px 32px;
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.btn-ghost {
+  background: transparent;
+  color: var(--white);
+  padding: 16px 32px;
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  transition: background 0.2s, border-color 0.2s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); }
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+footer {
+  padding: 40px 48px;
+  background: var(--green-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--white);
+}
+.footer-logo span { color: var(--gold); }
+.footer-text {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+.footer-links a {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--white); }
+
+/* ── Animations ────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ── Responsive ────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  #hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+  .hero-visual { height: 400px; }
+  .phone-mock { width: 200px; height: 400px; }
+  .float-card-1 { top: 0; right: -10px; }
+  .float-card-2 { bottom: 60px; left: -10px; }
+  .float-card-3 { display: none; }
+  #how { padding: 60px 24px; }
+  .how-grid { grid-template-columns: 1fr; }
+  .how-step { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  #roles { padding: 60px 24px; }
+  .roles-grid { grid-template-columns: 1fr; }
+  #processing { padding: 60px 24px; }
+  .processing-inner { grid-template-columns: 1fr; gap: 40px; }
+  #payments { padding: 60px 24px; }
+  .pay-grid { grid-template-columns: 1fr; gap: 40px; }
+  #cta { padding: 60px 24px; }
+  footer { flex-direction: column; gap: 16px; text-align: center; padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── Navigation ───────────────────────────────────────── -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Mosael<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#roles">Who it's for</a></li>
+    <li><a href="#processing">Products</a></li>
+    <li><a href="#payments">Payments</a></li>
+    <li><a href="#cta" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-tag">
+      <span class="dot"></span>
+      Now available across Nigeria
+    </div>
+
+    <h1 class="hero-title">
+      Farm fresh,<br>
+      <em class="line-accent">delivered</em><br>
+      to your door.
+    </h1>
+
+    <p class="hero-sub">
+      Mosael connects Nigerian households directly to local farm vendors — with flexible processing options, real-time tracking, and instant wallet payments.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">
+        🛒 Start Shopping
+      </a>
+      <a href="#roles" class="btn-secondary">
+        Sell on Mosael →
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-value">4</div>
+        <div class="stat-label">User Roles</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">5+</div>
+        <div class="stat-label">Processing Options</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">₦0</div>
+        <div class="stat-label">Raw Order Fee</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- Phone mockup -->
+    <div class="phone-mock">
+      <div class="phone-screen">
+        <div class="phone-status">
+          <span>9:41</span>
+          <span>●●● 100%</span>
+        </div>
+        <div class="phone-header">
+          <div class="phone-header-title">Good morning! 🌱</div>
+          <div class="phone-header-sub">What are you cooking today?</div>
+        </div>
+        <div class="phone-categories">
+          <span class="phone-cat active">All</span>
+          <span class="phone-cat">Tubers</span>
+          <span class="phone-cat">Grains</span>
+          <span class="phone-cat">Fruits</span>
+        </div>
+        <div class="phone-products">
+          <div class="phone-product">
+            <span class="phone-product-emoji">🥔</span>
+            <div class="phone-product-name">Yam (5kg)</div>
+            <div class="phone-product-price">₦2,400</div>
+          </div>
+          <div class="phone-product">
+            <span class="phone-product-emoji">🍅</span>
+            <div class="phone-product-name">Tomatoes</div>
+            <div class="phone-product-price">₦1,800</div>
+          </div>
+          <div class="phone-product">
+            <span class="phone-product-emoji">🌽</span>
+            <div class="phone-product-name">Corn (x4)</div>
+            <div class="phone-product-price">₦800</div>
+          </div>
+          <div class="phone-product">
+            <span class="phone-product-emoji">🥬</span>
+            <div class="phone-product-name">Ugu Leaves</div>
+            <div class="phone-product-price">₦500</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating cards -->
+    <div class="float-card float-card-1">
+      <div class="float-icon" style="background:#EBF5EF;">📦</div>
+      <div class="float-text">
+        <div class="float-label">New order</div>
+        <div class="float-value">Yam × Tomatoes</div>
+      </div>
+    </div>
+
+    <div class="float-card float-card-2">
+      <div class="float-icon" style="background:#FEF3C7;">🛵</div>
+      <div class="float-text">
+        <div class="float-label">Rider nearby</div>
+        <div class="float-value">2 mins away</div>
+      </div>
+    </div>
+
+    <div class="float-card float-card-3">
+      <div class="float-icon" style="background:#F3E8FF;">✅</div>
+      <div class="float-text">
+        <div class="float-label">Delivered</div>
+        <div class="float-value">₦4,200 paid</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ─────────────────────────────────────── -->
+<section id="how">
+  <div class="section-label reveal">How it works</div>
+  <h2 class="section-title reveal reveal-delay-1">
+    Order in <em>three</em><br>simple steps
+  </h2>
+
+  <div class="how-grid">
+    <div class="how-step reveal reveal-delay-1">
+      <div class="how-number">01</div>
+      <div class="how-icon">🔍</div>
+      <div class="how-title">Browse & Choose</div>
+      <p class="how-desc">Browse fresh produce from verified local vendors near you. Filter by category, vendor, or processing type to find exactly what you need.</p>
+    </div>
+    <div class="how-step reveal reveal-delay-2">
+      <div class="how-number">02</div>
+      <div class="how-icon">⚙️</div>
+      <div class="how-title">Pick Your Processing</div>
+      <p class="how-desc">Want your tomatoes blended? Your yam peeled and sliced? Select from Raw, Blended, Sliced, or Peeled options with transparent pricing.</p>
+    </div>
+    <div class="how-step reveal reveal-delay-3">
+      <div class="how-number">03</div>
+      <div class="how-icon">🚀</div>
+      <div class="how-title">Pay & Track</div>
+      <p class="how-desc">Pay securely with your Mosael wallet or Paystack. A verified rider picks up your order and delivers right to your door — track every step.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Roles ─────────────────────────────────────────────── -->
+<section id="roles">
+  <div class="roles-intro">
+    <div class="section-label reveal">Who it's for</div>
+    <h2 class="section-title reveal reveal-delay-1">
+      Built for <em>every</em><br>role in the chain
+    </h2>
+  </div>
+
+  <div class="roles-grid">
+    <!-- Customer -->
+    <div class="role-card customer reveal reveal-delay-1">
+      <span class="role-bg-letter">C</span>
+      <div class="role-badge">👤 Customer</div>
+      <div class="role-title">Shop Fresh Produce</div>
+      <p class="role-desc">Order farm-fresh goods with flexible processing, secure wallet payments, and doorstep delivery.</p>
+      <ul class="role-features">
+        <li>Browse vendors by location</li>
+        <li>Choose processing (raw / blended / sliced)</li>
+        <li>Real-time delivery tracking</li>
+        <li>Wallet top-up via Paystack</li>
+        <li>Order history & reorder</li>
+      </ul>
+    </div>
+
+    <!-- Vendor -->
+    <div class="role-card vendor reveal reveal-delay-2">
+      <span class="role-bg-letter">V</span>
+      <div class="role-badge">🌾 Vendor</div>
+      <div class="role-title">Grow Your Farm Store</div>
+      <p class="role-desc">List your produce, manage your inventory, and receive payments directly — all from one dashboard.</p>
+      <ul class="role-features">
+        <li>Create & manage product listings</li>
+        <li>Set availability & stock levels</li>
+        <li>Accept wallet or card payments</li>
+        <li>Payout to bank account</li>
+        <li>Performance analytics</li>
+      </ul>
+    </div>
+
+    <!-- Rider -->
+    <div class="role-card rider reveal reveal-delay-3">
+      <span class="role-bg-letter">R</span>
+      <div class="role-badge">🛵 Rider</div>
+      <div class="role-title">Earn on Every Delivery</div>
+      <p class="role-desc">Accept delivery jobs, navigate to vendors & customers, and earn commissions with instant wallet payouts.</p>
+      <ul class="role-features">
+        <li>Browse & accept available orders</li>
+        <li>In-app navigation & status updates</li>
+        <li>Proof-of-delivery confirmation</li>
+        <li>Wallet earnings & commissions</li>
+        <li>Delivery history & stats</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── Processing ─────────────────────────────────────────── -->
+<section id="processing">
+  <div class="processing-inner">
+    <div>
+      <div class="section-label reveal">Processing options</div>
+      <h2 class="section-title reveal reveal-delay-1">
+        Your produce,<br>
+        <em>your way</em>
+      </h2>
+      <p class="reveal reveal-delay-2" style="color:var(--text-mid);line-height:1.7;margin-top:16px;max-width:440px;">
+        Skip the prep work. Order your ingredients already processed — blended smooth for soups, rough for stews, sliced for grilling, or simply raw.
+      </p>
+
+      <div class="processing-tags reveal reveal-delay-3">
+        <div class="proc-tag">
+          <span class="proc-tag-icon">🥩</span>
+          <div>
+            <div class="proc-tag-name">Raw</div>
+            <div class="proc-tag-fee">No extra fee</div>
+          </div>
+        </div>
+        <div class="proc-tag">
+          <span class="proc-tag-icon">🫙</span>
+          <div>
+            <div class="proc-tag-name">Blended Smooth</div>
+            <div class="proc-tag-fee">+₦500</div>
+          </div>
+        </div>
+        <div class="proc-tag">
+          <span class="proc-tag-icon">🍶</span>
+          <div>
+            <div class="proc-tag-name">Blended Rough</div>
+            <div class="proc-tag-fee">+₦400</div>
+          </div>
+        </div>
+        <div class="proc-tag">
+          <span class="proc-tag-icon">🔪</span>
+          <div>
+            <div class="proc-tag-name">Sliced</div>
+            <div class="proc-tag-fee">+₦300</div>
+          </div>
+        </div>
+        <div class="proc-tag">
+          <span class="proc-tag-icon">✨</span>
+          <div>
+            <div class="proc-tag-name">Peeled</div>
+            <div class="proc-tag-fee">+₦200</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="processing-visual reveal reveal-delay-2">
+      <div class="proc-big-card">
+        <div class="proc-big-title">Sample Order Breakdown</div>
+        <div class="proc-big-value">₦6,700</div>
+        <div class="proc-big-sub">Tomatoes 2kg + Yam 3kg + Delivery</div>
+        <div class="proc-breakdown">
+          <div class="proc-row">
+            <span class="proc-row-label">🍅 Tomatoes × 2kg</span>
+            <span class="proc-row-price">₦1,800</span>
+          </div>
+          <div class="proc-row">
+            <span class="proc-row-label">🫙 Blended smooth</span>
+            <span class="proc-row-price">+₦500</span>
+          </div>
+          <div class="proc-row">
+            <span class="proc-row-label">🥔 Yam × 3kg</span>
+            <span class="proc-row-price">₦3,900</span>
+          </div>
+          <div class="proc-row">
+            <span class="proc-row-label">✨ Peeled</span>
+            <span class="proc-row-price">+₦200</span>
+          </div>
+          <div class="proc-row">
+            <span class="proc-row-label">🛵 Delivery fee</span>
+            <span class="proc-row-price">₦300</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Payments ───────────────────────────────────────────── -->
+<section id="payments">
+  <div class="pay-grid">
+    <div>
+      <div class="section-label reveal">Payments & Wallet</div>
+      <h2 class="section-title reveal reveal-delay-1">
+        Secure. Fast.<br>
+        <em>Fully local.</em>
+      </h2>
+
+      <div class="pay-features">
+        <div class="pay-feat reveal reveal-delay-1">
+          <div class="pay-feat-icon">💳</div>
+          <div>
+            <div class="pay-feat-title">Paystack Integration</div>
+            <div class="pay-feat-desc">Fund your wallet instantly with any Nigerian card, bank transfer, or USSD via Paystack's secure gateway.</div>
+          </div>
+        </div>
+        <div class="pay-feat reveal reveal-delay-2">
+          <div class="pay-feat-icon">👛</div>
+          <div>
+            <div class="pay-feat-title">Mosael Wallet</div>
+            <div class="pay-feat-desc">Top up once and checkout faster. Funds live securely in your wallet — spend across any vendor on the platform.</div>
+          </div>
+        </div>
+        <div class="pay-feat reveal reveal-delay-3">
+          <div class="pay-feat-icon">🏦</div>
+          <div>
+            <div class="pay-feat-title">Vendor & Rider Payouts</div>
+            <div class="pay-feat-desc">Vendors and riders receive earnings directly to their bank accounts via scheduled payouts — no delays.</div>
+          </div>
+        </div>
+        <div class="pay-feat reveal reveal-delay-4">
+          <div class="pay-feat-icon">🔒</div>
+          <div>
+            <div class="pay-feat-title">Fraud Protection</div>
+            <div class="pay-feat-desc">Built-in fraud detection flags suspicious activity before it affects your account. All transactions are audited.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div class="wallet-card">
+        <div class="wallet-balance-label">My Wallet</div>
+        <div class="wallet-balance">₦18,500</div>
+        <div class="wallet-sub">Available balance</div>
+        <div class="wallet-actions">
+          <div class="wallet-btn add">+ Add Funds</div>
+          <div class="wallet-btn withdraw">Withdraw</div>
+        </div>
+        <div class="wallet-txns">
+          <div class="wallet-txn">
+            <div class="txn-info">
+              <div class="txn-name">Wallet top-up</div>
+              <div class="txn-date">24 MAR · 10:42</div>
+            </div>
+            <div class="txn-amount credit">+₦10,000</div>
+          </div>
+          <div class="wallet-txn">
+            <div class="txn-info">
+              <div class="txn-name">Order #2891 — Aminu's Farm</div>
+              <div class="txn-date">23 MAR · 14:15</div>
+            </div>
+            <div class="txn-amount debit">−₦4,200</div>
+          </div>
+          <div class="wallet-txn">
+            <div class="txn-info">
+              <div class="txn-name">Order #2877 — Green Harvest</div>
+              <div class="txn-date">21 MAR · 09:30</div>
+            </div>
+            <div class="txn-amount debit">−₦2,800</div>
+          </div>
+          <div class="wallet-txn">
+            <div class="txn-info">
+              <div class="txn-name">Wallet top-up</div>
+              <div class="txn-date">18 MAR · 18:05</div>
+            </div>
+            <div class="txn-amount credit">+₦15,500</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────── -->
+<section id="cta">
+  <div class="cta-label">Ready to get started?</div>
+  <h2 class="cta-title">
+    Fresh produce,<br>
+    <em>one tap away.</em>
+  </h2>
+  <p class="cta-sub">
+    Join thousands of Nigerians shopping smarter. Sign up as a customer, vendor, or rider today.
+  </p>
+  <div class="cta-buttons">
+    <a href="#" class="btn-white">🛒 Shop as Customer</a>
+    <a href="#" class="btn-ghost">🌾 Sell as Vendor</a>
+    <a href="#" class="btn-ghost">🛵 Ride & Earn</a>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">Mosael<span>.</span></div>
+  <div class="footer-text">© 2026 Mosael Agro-Hub Ltd · Lagos, Nigeria</div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+/* ── Cursor ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .proc-tag, .role-card, .pay-feat').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+    cursor.style.background = 'var(--gold)';
+    ring.style.opacity = '0.2';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+    cursor.style.background = 'var(--green)';
+    ring.style.opacity = '0.5';
+  });
+});
+
+/* ── Nav scroll ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ── Reveal on scroll ── */
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
